@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FoodSwift - Food Delivery App</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #f8f8f8;
+        }
+
+        .hero-image {
+            animation: zoomInOut 8s ease-in-out infinite;
+        }
+
+        @keyframes zoomInOut {
+
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.05);
+            }
+        }
+
+        .restaurant-card {
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .restaurant-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .dish-image {
+            transition: transform 0.5s ease;
+        }
+
+        .dish-image:hover {
+            transform: scale(1.1);
+        }
+
+        /* New styles for restaurant menu and order confirmation */
+        .menu-item {
+            transition: all 0.2s ease;
+            border-bottom: 1px solid #eee;
+        }
+
+        .menu-item:hover {
+            background-color: #fff9f2;
+        }
+
+        .order-confirmation {
+            background: linear-gradient(135deg, #f5f7fa 0%, #fff 100%);
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .bill-item {
+            border-bottom: 1px dashed #ddd;
+        }
+
+        .grand-total {
+            background-color: #fff5e6;
+            border-radius: 8px;
+        }
+
+        .footer-wave {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 320'%3E%3Cpath fill='%23ff5a5f' fill-opacity='1' d='M0,160L48,154.7C96,149,192,139,288,154.7C384,171,480,213,576,202.7C672,192,768,128,864,128C960,128,1056,192,1152,208C1248,224,1344,192,1392,176L1440,160L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z'%3E%3C/path%3E%3C/svg%3E");
+            background-size: cover;
+            background-position: bottom;
+            height: 100px;
+        }
+
+        .rating-chip {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.7);
+            }
+
+            70% {
+                box-shadow: 0 0 0 10px rgba(52, 211, 153, 0);
+            }
+
+            100% {
+                box-shadow: 0 0 0 0 rgba(52, 211, 153, 0);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Navbar -->
+    <nav class="bg-white shadow-md py-4 px-6 flex justify-between items-center sticky top-0 z-50">
+        <div class="flex items-center">
+            <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/10bb12b3-f707-43e4-81f7-8905da327510.png"
+                alt="FoodSwift logo in bold orange and white colors with a stylized fork and spoon icon" class="h-10" />
+        </div>
+        <div class="flex items-center space-x-6">
+            <button class="text-gray-700 hover:text-orange-500">Login</button>
+            <button class="bg-orange-500 text-white px-4 py-2 rounded-full hover:bg-orange-600 transition">Sign
+                Up</button>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <div class="relative bg-gradient-to-r from-orange-400 to-red-500 text-white py-16">
+        <div class="container mx-auto px-6 flex flex-col md:flex-row items-center">
+            <div class="md:w-1/2 mb-10 md:mb-0">
+                <h1 class="text-4xl md:text-5xl font-bold mb-4">Craving something delicious?</h1>
+                <p class="text-xl mb-8">Order from your favorite restaurants and get it delivered to your doorstep</p>
+                <div class="relative">
+                    <input type="text" placeholder="Enter delivery address..."
+                        class="w-full py-4 px-6 rounded-full text-gray-800 focus:outline-none">
+                    <button
+                        class="absolute right-2 top-1/2 transform -translate-y-1/2 bg-orange-500 text-white px-6 py-2 rounded-full hover:bg-orange-600 transition">Find
+                        Food</button>
+                </div>
+            </div>
+            <div class="md:w-1/2 flex justify-center">
+                <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/99a8307d-3bab-4e0f-8c8f-8f71b2f31a12.png"
+                    alt="Colorful composition of various food items arranged artistically including pizza, burgers, sushi and drinks"
+                    class="hero-image rounded-lg shadow-xl w-full max-w-lg">
+            </div>
+        </div>
+    </div>
+
+    <!-- Categories Section -->
+    <div class="container mx-auto px-6 py-12">
+        <h2 class="text-2xl font-bold mb-8">Food Categories</h2>
+        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-6">
+            <div class="bg-white rounded-lg p-4 text-center shadow-sm hover:shadow-md transition cursor-pointer">
+                <div class="bg-gray-100 rounded-full w-16 h-16 mx-auto mb-3 flex items-center justify-center">
+                    <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/b0fa21f7-8450-4fd8-938a-96338fb351ec.png"
+                        alt="Icon representing biryani dish" class="w-10 h-10" />
+                </div>
+                <span class="font-medium">Biryani</span>
+            </div>
+            <div class="bg-white rounded-lg p-4 text-center shadow-sm hover:shadow-md transition cursor-pointer">
+                <div class="bg-gray-100 rounded-full w-16 h-16 mx-auto mb-3 flex items-center justify-center">
+                    <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/a4ea7cfd-0c70-4d10-abf6-e3de1f86be7b.png"
+                        alt="Icon representing a juicy burger with lettuce and tomato peeking out" class="w-10 h-10" />
+                </div>
+                <span class="font-medium">Burgers</span>
+            </div>
+            <div class="bg-white rounded-lg p-4 text-center shadow-sm hover:shadow-md transition cursor-pointer">
+                <div class="bg-gray-100 rounded-full w-16 h-16 mx-auto mb-3 flex items-center justify-center">
+                    <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/b3ee1dc6-6d03-4bf8-b848-19bde3e244b8.png"
+                        alt="Icon representing sushi roll with salmon nigiri and wasabi" class="w-10 h-10" />
+                </div>
+                <span class="font-medium">Sushi</span>
+            </div>
+            <div class="bg-white rounded-lg p-4 text-center shadow-sm hover:shadow-md transition cursor-pointer">
+                <div class="bg-gray-100 rounded-full w-16 h-16 mx-auto mb-3 flex items-center justify-center">
+                    <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/cc3b0e17-6bfd-48f7-b473-16e36c562054.png"
+                        alt="Icon representing a bowl of noodles with chopsticks and steam rising" class="w-10 h-10" />
+                </div>
+                <span class="font-medium">Noodles</span>
+            </div>
+            <div class="bg-white rounded-lg p-4 text-center shadow-sm hover:shadow-md transition cursor-pointer">
+                <div class="bg-gray-100 rounded-full w-16 h-16 mx-auto mb-3 flex items-center justify-center">
+                    <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/d223bae5-1afa-455a-8625-31cadd96d478.png"
+                        alt="Icon representing a sandwich with visible layers of ingredients" class="w-10 h-10" />
+                </div>
+                <span class="font-medium">Sandwiches</span>
+            </div>
+            <div class="bg-white rounded-lg p-4 text-center shadow-sm hover:shadow-md transition cursor-pointer">
+                <div class="bg-gray-100 rounded-full w-16 h-16 mx-auto mb-3 flex items-center justify-center">
+                    <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/e61118e0-c09f-40a3-9d46-10858753cddc.png"
+                        alt="Icon representing a dessert plate with chocolate cake and berries" class="w-10 h-10" />
+                </div>
+                <span class="font-medium">Desserts</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Popular Restaurants -->
+    <div class="container mx-auto px-6 py-12 bg-gray-50">
+        <div class="flex justify-between items-center mb-8">
+            <h2 class="text-2xl font-bold">Top Restaurants in Coimbatore</h2>
+            <button class="text-orange-500 hover:text-orange-600">View All</button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6">
+            <!-- Restaurant Card 1 -->
+            <div class="restaurant-card bg-white rounded-lg overflow-hidden">
+                <div class="relative">
+                    <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/2f4af190-01d0-4ca4-a03d-17d5ceed05cf.png"
+                        alt="Annapoorna restaurant facade with traditional decor"
+                        class="w-full h-48 object-cover dish-image" />
+                    <div
+                        class="absolute top-4 right-4 rating-chip bg-emerald-400 text-white px-3 py-1 rounded-full text-sm font-bold flex items-center">
+                        <span>4.6 ★</span>
+                    </div>
+                </div>
+                <div class="p-4">
+                    <h3 class="font-bold text-lg mb-1">Annapoorna</h3>
+                    <p class="text-gray-600 text-sm mb-2">South Indian, Breakfast</p>
+                    <div class="flex justify-between text-sm text-gray-500">
+                        <span>25 min • $</span>
+                        <span>1.2 km</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Restaurant Card 2 -->
+            <div class="restaurant-card bg-white rounded-lg overflow-hidden">
+                <div class="relative">
+                    <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/bb11ff4c-a947-4d7c-9277-03d72f14f933.png"
+                        alt="SS Hyderabad Biryani restaurant with aromatic dishes"
+                        class="w-full h-48 object-cover dish-image" />
+                    <div
+                        class="absolute top-4 right-4 rating-chip bg-emerald-400 text-white px-3 py-1 rounded-full text-sm font-bold flex items-center">
+                        <span>4.5 ★</span>
+                    </div>
+                </div>
+                <div class="p-4">
+                    <h3 class="font-bold text-lg mb-1">SS Hyderabad</h3>
+                    <p class="text-gray-600 text-sm mb-2">Biryani, Mughlai</p>
+                    <div class="flex justify-between text-sm text-gray-500">
+                        <span>30 min • $</span>
+                        <span>3.2 km</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- (Additional restaurant cards 3-10 would follow similar pattern) -->
+            <div class="restaurant-card bg-white rounded-lg overflow-hidden">
+                <div class="relative">
+                    <img src="https://b.zmtcdn.com/data/pictures/4/20108914/3ca3203897d6515752f8fb773700326d.jpeg?fit=around|960:500&crop=960:500;*,*"
+                        alt="SS Hyderabad Biryani restaurant with aromatic dishes"
+                        class="w-full h-48 object-cover dish-image" />
+                    <div
+                        class="absolute top-4 right-4 rating-chip bg-emerald-400 text-white px-3 py-1 rounded-full text-sm font-bold flex items-center">
+                        <span>4.5 ★</span>
+                    </div>
+                </div>
+                <div class="p-4">
+                    <h3 class="font-bold text-lg mb-1">Selem RR</h3>
+                    <p class="text-gray-600 text-sm mb-2">Biryani, Mughlai</p>
+                    <div class="flex justify-between text-sm text-gray-500">
+                        <span>30 min • $</span>
+                        <span>3.2 km</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Restaurant Card 2 -->
+            <div class="restaurant-card bg-white rounded-lg overflow-hidden">
+                <div class="relative">
+                    <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/01d7f3ca-50b4-4b98-b77e-7da669ff8cec.png"
+                        alt="Cozy café with outdoor seating and umbrellas on a sunny day"
+                        class="w-full h-48 object-cover dish-image" />
+                    <div
+                        class="absolute top-4 right-4 rating-chip bg-emerald-400 text-white px-3 py-1 rounded-full text-sm font-bold flex items-center">
+                        <span>4.2 ★</span>
+                    </div>
+                </div>
+                <div class="p-4">
+                    <h3 class="font-bold text-lg mb-1">Bistro Lounge</h3>
+                    <p class="text-gray-600 text-sm mb-2">Continental, Italian</p>
+                    <div class="flex justify-between text-sm text-gray-500">
+                        <span>25 min • $$$</span>
+                        <span>1.8 km</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Restaurant Card 3 -->
+            <div class="restaurant-card bg-white rounded-lg overflow-hidden">
+                <div class="relative">
+                    <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/856c9e59-509b-494d-9b12-16c16cec0923.png"
+                        alt="Traditional Indian restaurant with ornate decorations and warm lighting"
+                        class="w-full h-48 object-cover dish-image" />
+                    <div
+                        class="absolute top-4 right-4 rating-chip bg-emerald-400 text-white px-3 py-1 rounded-full text-sm font-bold flex items-center">
+                        <span>4.7 ★</span>
+                    </div>
+                </div>
+                <div class="p-4">
+                    <h3 class="font-bold text-lg mb-1">Spice Route</h3>
+                    <p class="text-gray-600 text-sm mb-2">South Indian, Biryani</p>
+                    <div class="flex justify-between text-sm text-gray-500">
+                        <span>35 min • $</span>
+                        <span>3.2 km</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Restaurant Card 4 -->
+            <div class="restaurant-card bg-white rounded-lg overflow-hidden">
+                <div class="relative">
+                    <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/fcca2ee1-8f63-4e8f-8835-3caee02ad1ff.png"
+                        alt="Stylish sushi bar with chef preparing fresh ingredients"
+                        class="w-full h-48 object-cover dish-image" />
+                    <div
+                        class="absolute top-4 right-4 rating-chip bg-emerald-400 text-white px-3 py-1 rounded-full text-sm font-bold flex items-center">
+                        <span>4.3 ★</span>
+                    </div>
+                </div>
+                <div class="p-4">
+                    <h3 class="font-bold text-lg mb-1">Tokyo Express</h3>
+                    <p class="text-gray-600 text-sm mb-2">Japanese, Sushi</p>
+                    <div class="flex justify-between text-sm text-gray-500">
+                        <span>20 min • $$</span>
+                        <span>1.5 km</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Restaurant Menu Modal -->
+    <div id="menuModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden">
+        <div class="container mx-auto p-6 max-w-4xl bg-white rounded-xl shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-6">
+                <h2 id="restaurantName" class="text-2xl font-bold">${restaurantName}</h2>
+                <button onclick="closeMenu()" class="text-gray-500 hover:text-orange-500">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24"
+                        stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+
+            <div id="menuItems" class="grid grid-cols-1 divide-y">
+                <!-- Menu items will be dynamically inserted here -->
+            </div>
+
+            <div class="mt-6 flex justify-end">
+                <button onclick="showCart()"
+                    class="bg-orange-500 text-white px-6 py-2 rounded-full hover:bg-orange-600 transition">
+                    View Cart (<span id="cartCount">${count}</span>)
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Offers Section -->
+    <div class="container mx-auto px-6 py-12">
+        <h2 class="text-2xl font-bold mb-8">Exciting Offers</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div
+                class="bg-gradient-to-r from-orange-500 to-red-500 rounded-2xl p-6 text-white relative overflow-hidden">
+                <div class="relative z-10">
+                    <h3 class="text-xl font-bold mb-2">40% OFF</h3>
+                    <p class="mb-4">On first order with FoodSwift</p>
+                    <button class="bg-white text-orange-500 px-6 py-2 rounded-full font-medium">Order Now</button>
+                </div>
+                <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/8f4e5515-248b-4d33-b0c7-821cd69954dc.png"
+                    alt="Illustration of a chef in action delivering food quickly"
+                    class="absolute bottom-0 right-0 w-40 opacity-50" />
+            </div>
+            <div
+                class="bg-gradient-to-r from-purple-500 to-indigo-500 rounded-2xl p-6 text-white relative overflow-hidden">
+                <div class="relative z-10">
+                    <h3 class="text-xl font-bold mb-2">Free Delivery</h3>
+                    <p class="mb-4">On orders above ₹199</p>
+                    <button class="bg-white text-purple-500 px-6 py-2 rounded-full font-medium">View Details</button>
+                </div>
+                <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/62edff4e-860a-43d7-9914-373634f15550.png"
+                    alt="Illustration of a delivery rider on a bike with a food bag"
+                    class="absolute bottom-0 right-0 w-40 opacity-50" />
+            </div>
+        </div>
+    </div>
+
+    <!-- Order Confirmation -->
+    <div id="orderConfirmation" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden">
+        <div class="container mx-auto p-6 max-w-md bg-white rounded-xl shadow-2xl">
+            <div class="text-center mb-6">
+                <div class="w-16 h-16 bg-emerald-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-emerald-500" fill="none"
+                        viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                    </svg>
+                </div>
+                <h2 class="text-2xl font-bold mb-2">Order Placed!</h2>
+                <p class="text-gray-600">Your delicious food is on its way</p>
+            </div>
+
+            <div class="order-confirmation p-6 mb-6">
+                <h3 class="font-bold mb-4 border-b pb-2">Order Summary</h3>
+                <div id="orderItems" class="space-y-2 mb-4">
+                    <!-- Items will be populated by JavaScript -->
+                </div>
+                <div class="grand-total p-3 mt-4">
+                    <div class="flex justify-between font-bold">
+                        <span>Total Amount:</span>
+                        <span id="orderTotal">₹${total}</span>
+                    </div>
+                </div>
+            </div>
+
+            <button onclick="closeConfirmation()"
+                class="w-full bg-orange-500 text-white py-3 rounded-lg hover:bg-orange-600 transition">
+                Continue Browsing
+            </button>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-white pt-12">
+        <div class="footer-wave"></div>
+        <div class="bg-gray-900 pb-12">
+            <div class="container mx-auto px-6">
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                    <div>
+                        <h3 class="text-lg font-bold mb-4">FoodSwift</h3>
+                        <p class="text-gray-400">Delivering happiness to your doorstep since 2025.</p>
+                        <div class="flex space-x-4 mt-4">
+                            <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/101fee04-fdfd-4e3a-9eb4-401aacc49e24.png"
+                                alt="Facebook company logo icon" class="w-8 h-8" />
+                            <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/e9dd5c13-89b4-4648-8b2a-e84e2c0eae9e.png"
+                                alt="Instagram company logo icon" class="w-8 h-8" />
+                            <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/56d6be29-7b41-4620-b215-6d6a5c296cee.png"
+                                alt="Twitter company logo icon" class="w-8 h-8" />
+                        </div>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-bold mb-4">Company</h3>
+                        <ul class="space-y-2">
+                            <li><a href="#" class="text-gray-400 hover:text-white">About Us</a></li>
+                            <li><a href="#" class="text-gray-400 hover:text-white">Careers</a></li>
+                            <li><a href="#" class="text-gray-400 hover:text-white">Blog</a></li>
+                            <li><a href="#" class="text-gray-400 hover:text-white">Contact</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-bold mb-4">Legal</h3>
+                        <ul class="space-y-2">
+                            <li><a href="#" class="text-gray-400 hover:text-white">Terms of Service</a></li>
+                            <li><a href="#" class="text-gray-400 hover:text-white">Privacy Policy</a></li>
+                            <li><a href="#" class="text-gray-400 hover:text-white">Refund Policy</a></li>
+                            <li><a href="#" class="text-gray-400 hover:text-white">Cookie Policy</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-bold mb-4">Contact Us</h3>
+                        <ul class="space-y-2">
+                            <li class="text-gray-400">athipkamohammed@gmail.com</li>
+                            <li class="text-gray-400">123 Food Street, Coimbatore</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="border-t border-gray-800 mt-12 pt-8 text-center text-gray-400">
+                    <p>© 2025 FoodSwift. All rights reserved.</p>
+                    <p>Created by Mohammed Athipkhan</p>
+                    <p class="text-sm mt-2">Made for food lovers</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Floating Cart Button -->
+    <div onclick="showCart()"
+        class="fixed bottom-6 right-6 bg-orange-500 text-white w-14 h-14 rounded-full flex items-center justify-center shadow-lg hover:bg-orange-600 transition cursor-pointer">
+        <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/e8176c64-5c4c-4b73-ae8c-a007b4b3d5f6.png"
+            alt="Shopping cart icon with visible food items inside" class="w-6 h-6" />
+        <span id="floatingCartCount"
+            class="absolute -top-2 -right-2 bg-red-500 text-white text-xs font-bold rounded-full w-6 h-6 flex items-center justify-center">${count}</span>
+    </div>
+    <script>
+        const restaurants = {
+            "Annapoorna": [
+                { name: "Ghee Roast Dosa", price: 120 },
+                { name: "Idli Sambar", price: 80 },
+                { name: "Pongal", price: 90 },
+                { name: "Vada", price: 60 },
+                { name: "Filter Coffee", price: 50 },
+            ],
+            "SS Hyderabad": [
+                { name: "Chicken Dum Biryani", price: 250 },
+                { name: "Mutton Biryani", price: 320 },
+                { name: "Paneer Biryani", price: 220 },
+                { name: "Egg Biryani", price: 180 },
+                { name: "Mirchi Ka Salan", price: 150 },
+            ],
+            "Bistro Lounge": [
+                { name: "Pasta Alfredo", price: 250 },
+                { name: "Margherita Pizza", price: 300 },
+                { name: "Caesar Salad", price: 180 },
+                { name: "Garlic Bread", price: 120 },
+            ],
+            "Spice Route": [
+                { name: "Veg Thali", price: 180 },
+                { name: "Non-Veg Thali", price: 250 },
+                { name: "Parotta", price: 40 },
+                { name: "Chicken Curry", price: 220 },
+            ],
+            "Tokyo Express": [
+                { name: "Sushi Platter", price: 350 },
+                { name: "Ramen", price: 280 },
+                { name: "Tempura", price: 200 },
+                { name: "Miso Soup", price: 120 },
+            ]
+        };
+
+        let cartItems = [];
+
+        function showMenu(restaurant) {
+            document.getElementById('restaurantName').textContent = restaurant;
+            const menuContainer = document.getElementById('menuItems');
+            menuContainer.innerHTML = '';
+
+            if (restaurants[restaurant]) {
+                restaurants[restaurant].forEach(item => {
+                    menuContainer.innerHTML += `
+                        <div class="menu-item py-4">
+                            <div class="flex justify-between">
+                                <div>
+                                    <h3 class="font-medium">${item.name}</h3>
+                                    <p class="text-sm text-gray-600">Delicious ${item.name.toLowerCase()}</p>
+                                </div>
+                                <div class="flex items-center space-x-2">
+                                    <span class="font-bold">₹${item.price}</span>
+                                    <button onclick="addToCart('${item.name}', ${item.price})" 
+                                        class="bg-orange-500 text-white px-3 py-1 rounded-full text-sm">
+                                        Add
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+            document.getElementById('menuModal').classList.remove('hidden');
+        }
+
+        function closeMenu() {
+            document.getElementById('menuModal').classList.add('hidden');
+        }
+
+        function addToCart(itemName, itemPrice) {
+            cartItems.push({ name: itemName, price: itemPrice });
+            updateCartCount();
+        }
+
+        function showCart() {
+            closeMenu();
+            const orderItemsEl = document.getElementById('orderItems');
+            orderItemsEl.innerHTML = '';
+
+            let total = 0;
+            cartItems.forEach(item => {
+                total += item.price;
+                orderItemsEl.innerHTML += `
+                    <div class="bill-item py-2 flex justify-between">
+                        <span class="font-medium">${item.name}</span>
+                        <span class="text-orange-500">₹${item.price}</span>
+                    </div>
+                `;
+            });
+
+            document.getElementById('orderTotal').textContent = `₹${total}`;
+            document.getElementById('orderConfirmation').classList.remove('hidden');
+        }
+
+        function closeConfirmation() {
+            document.getElementById('orderConfirmation').classList.add('hidden');
+            cartItems = [];
+            updateCartCount();
+        }
+
+        function updateCartCount() {
+            const count = cartItems.length;
+            document.getElementById('cartCount').textContent = count;
+            document.getElementById('floatingCartCount').textContent = count;
+        }
+
+        // Make restaurant cards clickable
+        document.querySelectorAll('.restaurant-card').forEach(card => {
+            card.addEventListener('click', function () {
+                // In a real app, you'd use the restaurant ID
+                const restaurantName = this.querySelector('h3').textContent;
+                showMenu(restaurantName);
+            });
+        });
+    </script>
+</body>
+
+</html>
